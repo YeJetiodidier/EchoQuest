@@ -9,19 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as MapRouteImport } from './routes/map'
-import { Route as IntroRouteImport } from './routes/intro'
-import { Route as CreateRouteImport } from './routes/create'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CreateRouteImport } from './routes/create'
+import { Route as IntroRouteImport } from './routes/intro'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as WorldForestRouteImport } from './routes/world/forest'
+import { Route as WorldForestPlayRouteImport } from './routes/world/forest-play'
 
-const MapRoute = MapRouteImport.update({
-  id: '/map',
-  path: '/map',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IntroRoute = IntroRouteImport.update({
-  id: '/intro',
-  path: '/intro',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateRoute = CreateRouteImport.update({
@@ -29,9 +26,24 @@ const CreateRoute = CreateRouteImport.update({
   path: '/create',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const IntroRoute = IntroRouteImport.update({
+  id: '/intro',
+  path: '/intro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorldForestRoute = WorldForestRouteImport.update({
+  id: '/world/forest',
+  path: '/world/forest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorldForestPlayRoute = WorldForestPlayRouteImport.update({
+  id: '/world/forest-play',
+  path: '/world/forest-play',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -40,12 +52,16 @@ export interface FileRoutesByFullPath {
   '/create': typeof CreateRoute
   '/intro': typeof IntroRoute
   '/map': typeof MapRoute
+  '/world/forest': typeof WorldForestRoute
+  '/world/forest-play': typeof WorldForestPlayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
   '/intro': typeof IntroRoute
   '/map': typeof MapRoute
+  '/world/forest': typeof WorldForestRoute
+  '/world/forest-play': typeof WorldForestPlayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +69,24 @@ export interface FileRoutesById {
   '/create': typeof CreateRoute
   '/intro': typeof IntroRoute
   '/map': typeof MapRoute
+  '/world/forest': typeof WorldForestRoute
+  '/world/forest-play': typeof WorldForestPlayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/create' | '/intro' | '/map'
+  fullPaths:
+    '/' | '/create' | '/intro' | '/map' | '/world/forest' | '/world/forest-play'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/create' | '/intro' | '/map'
-  id: '__root__' | '/' | '/create' | '/intro' | '/map'
+  to:
+    '/' | '/create' | '/intro' | '/map' | '/world/forest' | '/world/forest-play'
+  id:
+    | '__root__'
+    | '/'
+    | '/create'
+    | '/intro'
+    | '/map'
+    | '/world/forest'
+    | '/world/forest-play'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,22 +94,17 @@ export interface RootRouteChildren {
   CreateRoute: typeof CreateRoute
   IntroRoute: typeof IntroRoute
   MapRoute: typeof MapRoute
+  WorldForestRoute: typeof WorldForestRoute
+  WorldForestPlayRoute: typeof WorldForestPlayRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/map': {
-      id: '/map'
-      path: '/map'
-      fullPath: '/map'
-      preLoaderRoute: typeof MapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/intro': {
-      id: '/intro'
-      path: '/intro'
-      fullPath: '/intro'
-      preLoaderRoute: typeof IntroRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create': {
@@ -92,11 +114,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/intro': {
+      id: '/intro'
+      path: '/intro'
+      fullPath: '/intro'
+      preLoaderRoute: typeof IntroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/world/forest': {
+      id: '/world/forest'
+      path: '/world/forest'
+      fullPath: '/world/forest'
+      preLoaderRoute: typeof WorldForestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/world/forest-play': {
+      id: '/world/forest-play'
+      path: '/world/forest-play'
+      fullPath: '/world/forest-play'
+      preLoaderRoute: typeof WorldForestPlayRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -107,7 +150,19 @@ const rootRouteChildren: RootRouteChildren = {
   CreateRoute: CreateRoute,
   IntroRoute: IntroRoute,
   MapRoute: MapRoute,
+  WorldForestRoute: WorldForestRoute,
+  WorldForestPlayRoute: WorldForestPlayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { useCharacter } from "@/hooks/useCharacter";
+import { useGameProgress } from "@/hooks/useGameProgress";
+import type { WorldId, WorldProgress } from "@/types/game";
 import forest from "@/assets/world-forest.jpg";
 import coral from "@/assets/world-coral.jpg";
 import city from "@/assets/world-city.jpg";
@@ -12,34 +14,101 @@ import ice from "@/assets/world-ice.jpg";
 import volcano from "@/assets/world-volcano.jpg";
 import sproutImg from "@/assets/sprout-portrait.png";
 
-interface WorldNode {
-  id: string;
+interface WorldNode extends WorldProgress {
+  id: WorldId;
   name: string;
   emoji: string;
   image: string;
-  unlocked: boolean;
-  stars: number;
-  progress: number;
   x: number; // %
   y: number; // %
   tint: string;
   tip: string;
 }
 
-const WORLDS: WorldNode[] = [
-  { id: "forest", name: "Whispering Forest", emoji: "🌳", image: forest, unlocked: true, stars: 0, progress: 0, x: 18, y: 68, tint: "from-leaf/70 to-leaf-deep/60", tip: "Start here! Plant your first sapling and meet the forest keepers." },
-  { id: "coral", name: "Coral Island", emoji: "🐠", image: coral, unlocked: false, stars: 0, progress: 0, x: 42, y: 78, tint: "from-sky/70 to-berry/50", tip: "Reach Level 3 to unlock the reef." },
-  { id: "city", name: "Green City", emoji: "🏙️", image: city, unlocked: false, stars: 0, progress: 0, x: 66, y: 62, tint: "from-sky/60 to-leaf/60", tip: "Build a solar-powered skyline." },
-  { id: "desert", name: "Solar Desert", emoji: "☀️", image: desert, unlocked: false, stars: 0, progress: 0, x: 82, y: 40, tint: "from-sunny/80 to-coral/60", tip: "Harvest the sun. Very shiny." },
-  { id: "ice", name: "Ice Mountain", emoji: "❄️", image: ice, unlocked: false, stars: 0, progress: 0, x: 55, y: 26, tint: "from-sky/70 to-berry/40", tip: "Cool down the glaciers." },
-  { id: "volcano", name: "Volcano Valley", emoji: "🌋", image: volcano, unlocked: false, stars: 0, progress: 0, x: 28, y: 34, tint: "from-coral/70 to-berry/60", tip: "Bubbling geothermal magic awaits." },
+// Static display metadata only — actual unlocked/stars/progress values now
+// come from useGameProgress() and are merged in below.
+const WORLD_META: Omit<WorldNode, "unlocked" | "stars" | "progress">[] = [
+  {
+    id: "forest",
+    name: "Whispering Forest",
+    emoji: "🌳",
+    image: forest,
+    x: 18,
+    y: 68,
+    tint: "from-leaf/70 to-leaf-deep/60",
+    tip: "Start here! Plant your first sapling and meet the forest keepers.",
+  },
+  {
+    id: "coral",
+    name: "Coral Island",
+    emoji: "🐠",
+    image: coral,
+    x: 42,
+    y: 78,
+    tint: "from-sky/70 to-berry/50",
+    tip: "Reach Level 3 to unlock the reef.",
+  },
+  {
+    id: "city",
+    name: "Green City",
+    emoji: "🏙️",
+    image: city,
+    x: 66,
+    y: 62,
+    tint: "from-sky/60 to-leaf/60",
+    tip: "Build a solar-powered skyline.",
+  },
+  {
+    id: "desert",
+    name: "Solar Desert",
+    emoji: "☀️",
+    image: desert,
+    x: 82,
+    y: 40,
+    tint: "from-sunny/80 to-coral/60",
+    tip: "Harvest the sun. Very shiny.",
+  },
+  {
+    id: "ice",
+    name: "Ice Mountain",
+    emoji: "❄️",
+    image: ice,
+    x: 55,
+    y: 26,
+    tint: "from-sky/70 to-berry/40",
+    tip: "Cool down the glaciers.",
+  },
+  {
+    id: "volcano",
+    name: "Volcano Valley",
+    emoji: "🌋",
+    image: volcano,
+    x: 28,
+    y: 34,
+    tint: "from-coral/70 to-berry/60",
+    tip: "Bubbling geothermal magic awaits.",
+  },
 ];
 
 export function WorldMap() {
   const { character } = useCharacter();
-  const [selected, setSelected] = useState<WorldNode>(WORLDS[0]);
+  const { player, worlds, hydrated } = useGameProgress();
+  const [selectedId, setSelectedId] = useState<WorldId>(WORLD_META[0].id);
 
-  const stats = { stars: 0, xp: 0, coins: 50, level: 1 };
+  const WORLDS: WorldNode[] = WORLD_META.map((meta) => ({
+    ...meta,
+    ...worlds[meta.id],
+  }));
+
+  const selected = WORLDS.find((w) => w.id === selectedId) ?? WORLDS[0];
+
+  const stats = { stars: player.stars, xp: player.xp, coins: player.coins, level: player.level };
+  void hydrated; // hydration flag reserved for a future loading state; display defaults are safe pre-hydration
+
+  // Sprint 4: only the Whispering Forest has a mission route implemented.
+  // Every other world keeps its existing (non-navigating) button behavior
+  // until its route lands in a later sprint.
+  const canEnterSelected = selected.id === "forest" && selected.unlocked;
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-hero-gradient">
@@ -56,8 +125,12 @@ export function WorldMap() {
           <span className="grid h-8 w-8 place-items-center rounded-xl bg-leaf/15 text-leaf-deep">
             {character.name?.[0]?.toUpperCase() || "R"}
           </span>
-          <span className="truncate max-w-[140px] text-foreground">{character.name?.trim() || "Ranger"}</span>
-          <span className="ml-1 rounded-full bg-sunny/70 px-2 py-0.5 text-xs text-bark">Lv {stats.level}</span>
+          <span className="truncate max-w-[140px] text-foreground">
+            {character.name?.trim() || "Ranger"}
+          </span>
+          <span className="ml-1 rounded-full bg-sunny/70 px-2 py-0.5 text-xs text-bark">
+            Lv {stats.level}
+          </span>
         </div>
 
         <div className="glass-nav flex items-center gap-3 rounded-2xl px-4 py-2 font-display text-sm font-bold">
@@ -76,14 +149,24 @@ export function WorldMap() {
           <svg className="absolute inset-0 h-full w-full opacity-30" aria-hidden>
             <defs>
               <pattern id="waves" x="0" y="0" width="60" height="30" patternUnits="userSpaceOnUse">
-                <path d="M0 15 Q15 5 30 15 T60 15" stroke="var(--sky)" strokeWidth="1.5" fill="none" />
+                <path
+                  d="M0 15 Q15 5 30 15 T60 15"
+                  stroke="var(--sky)"
+                  strokeWidth="1.5"
+                  fill="none"
+                />
               </pattern>
             </defs>
             <rect width="100%" height="100%" fill="url(#waves)" />
           </svg>
 
           {/* Path connecting islands */}
-          <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <svg
+            className="absolute inset-0 h-full w-full"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
             <path
               d={buildPath(WORLDS)}
               stroke="var(--sunny)"
@@ -102,7 +185,7 @@ export function WorldMap() {
               world={w}
               index={i}
               active={selected.id === w.id}
-              onSelect={() => setSelected(w)}
+              onSelect={() => setSelectedId(w.id)}
             />
           ))}
 
@@ -139,7 +222,12 @@ export function WorldMap() {
         >
           <div className="relative h-24 w-24 overflow-hidden rounded-2xl shadow-soft">
             <img src={selected.image} alt="" className="h-full w-full object-cover" />
-            <div className={cn("absolute inset-0 bg-gradient-to-t opacity-30 mix-blend-multiply", selected.tint)} />
+            <div
+              className={cn(
+                "absolute inset-0 bg-gradient-to-t opacity-30 mix-blend-multiply",
+                selected.tint,
+              )}
+            />
           </div>
           <div className="min-w-0">
             <p className="font-display text-xs font-bold uppercase tracking-widest text-leaf-deep">
@@ -149,24 +237,51 @@ export function WorldMap() {
               {selected.emoji} {selected.name}
             </h2>
             <div className="mt-2 flex items-center gap-3 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 text-sunny" /> {selected.stars}/3</span>
-              <span className="inline-flex items-center gap-1"><Trophy className="h-4 w-4 text-coral" /> {selected.progress}%</span>
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-4 w-4 text-sunny" /> {selected.stars}/3
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Trophy className="h-4 w-4 text-coral" /> {selected.progress}%
+              </span>
             </div>
             <div className="mt-2 h-2 w-full max-w-xs overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-leaf transition-all" style={{ width: `${selected.progress}%` }} />
+              <div
+                className="h-full rounded-full bg-leaf transition-all"
+                style={{ width: `${selected.progress}%` }}
+              />
             </div>
           </div>
-          <button
-            disabled={!selected.unlocked}
-            className={cn(
-              "ring-focus btn-bounce inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 px-5 font-display font-semibold shadow-pop",
-              selected.unlocked
-                ? "border-leaf-deep/20 bg-leaf text-white"
-                : "cursor-not-allowed border-border bg-muted text-muted-foreground",
-            )}
-          >
-            {selected.unlocked ? <><Sparkles className="h-4 w-4" /> Enter World</> : <><Lock className="h-4 w-4" /> Locked</>}
-          </button>
+          {canEnterSelected ? (
+            <Link
+              to="/world/forest"
+              className={cn(
+                "ring-focus btn-bounce inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 px-5 font-display font-semibold shadow-pop",
+                "border-leaf-deep/20 bg-leaf text-white",
+              )}
+            >
+              <Sparkles className="h-4 w-4" /> Enter World
+            </Link>
+          ) : (
+            <button
+              disabled={!selected.unlocked}
+              className={cn(
+                "ring-focus btn-bounce inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 px-5 font-display font-semibold shadow-pop",
+                selected.unlocked
+                  ? "border-leaf-deep/20 bg-leaf text-white"
+                  : "cursor-not-allowed border-border bg-muted text-muted-foreground",
+              )}
+            >
+              {selected.unlocked ? (
+                <>
+                  <Sparkles className="h-4 w-4" /> Enter World
+                </>
+              ) : (
+                <>
+                  <Lock className="h-4 w-4" /> Locked
+                </>
+              )}
+            </button>
+          )}
         </motion.div>
       </div>
     </main>
@@ -211,19 +326,29 @@ function IslandNode({
         <div
           className={cn(
             "relative grid h-20 w-20 place-items-center overflow-hidden rounded-full border-4 shadow-pop transition-transform sm:h-28 sm:w-28",
-            active ? "scale-110 border-white ring-4 ring-sunny/70" : "border-white group-hover:scale-105",
+            active
+              ? "scale-110 border-white ring-4 ring-sunny/70"
+              : "border-white group-hover:scale-105",
             !world.unlocked && "grayscale-[35%]",
           )}
         >
           <img src={world.image} alt="" className="h-full w-full object-cover" />
-          <div className={cn("absolute inset-0 bg-gradient-to-t opacity-30 mix-blend-multiply", world.tint)} />
+          <div
+            className={cn(
+              "absolute inset-0 bg-gradient-to-t opacity-30 mix-blend-multiply",
+              world.tint,
+            )}
+          />
           {!world.unlocked && (
             <div className="absolute inset-0 grid place-items-center bg-black/40">
               <Lock className="h-6 w-6 text-white sm:h-8 sm:w-8" />
             </div>
           )}
           {world.unlocked && (
-            <span className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-white bg-sunny text-lg shadow" aria-hidden>
+            <span
+              className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-white bg-sunny text-lg shadow"
+              aria-hidden
+            >
               !
             </span>
           )}
@@ -256,7 +381,5 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; la
 }
 
 function buildPath(worlds: WorldNode[]) {
-  return worlds
-    .map((w, i) => `${i === 0 ? "M" : "L"} ${w.x} ${w.y}`)
-    .join(" ");
+  return worlds.map((w, i) => `${i === 0 ? "M" : "L"} ${w.x} ${w.y}`).join(" ");
 }
