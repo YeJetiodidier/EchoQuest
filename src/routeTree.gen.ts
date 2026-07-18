@@ -15,6 +15,7 @@ import { Route as IntroRouteImport } from './routes/intro'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as WorldForestRouteImport } from './routes/world/forest'
 import { Route as WorldForestPlayRouteImport } from './routes/world/forest-play'
+import { Route as WorldForestQuizRouteImport } from './routes/world/forest-quiz'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const WorldForestPlayRoute = WorldForestPlayRouteImport.update({
   path: '/world/forest-play',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorldForestQuizRoute = WorldForestQuizRouteImport.update({
+  id: '/world/forest-quiz',
+  path: '/world/forest-quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/world/forest': typeof WorldForestRoute
   '/world/forest-play': typeof WorldForestPlayRoute
+  '/world/forest-quiz': typeof WorldForestQuizRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/world/forest': typeof WorldForestRoute
   '/world/forest-play': typeof WorldForestPlayRoute
+  '/world/forest-quiz': typeof WorldForestQuizRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,14 +79,27 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/world/forest': typeof WorldForestRoute
   '/world/forest-play': typeof WorldForestPlayRoute
+  '/world/forest-quiz': typeof WorldForestQuizRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/create' | '/intro' | '/map' | '/world/forest' | '/world/forest-play'
+    | '/'
+    | '/create'
+    | '/intro'
+    | '/map'
+    | '/world/forest'
+    | '/world/forest-play'
+    | '/world/forest-quiz'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/create' | '/intro' | '/map' | '/world/forest' | '/world/forest-play'
+    | '/'
+    | '/create'
+    | '/intro'
+    | '/map'
+    | '/world/forest'
+    | '/world/forest-play'
+    | '/world/forest-quiz'
   id:
     | '__root__'
     | '/'
@@ -87,6 +108,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/world/forest'
     | '/world/forest-play'
+    | '/world/forest-quiz'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -96,6 +118,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   WorldForestRoute: typeof WorldForestRoute
   WorldForestPlayRoute: typeof WorldForestPlayRoute
+  WorldForestQuizRoute: typeof WorldForestQuizRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -142,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorldForestPlayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/world/forest-quiz': {
+      id: '/world/forest-quiz'
+      path: '/world/forest-quiz'
+      fullPath: '/world/forest-quiz'
+      preLoaderRoute: typeof WorldForestQuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -152,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   WorldForestRoute: WorldForestRoute,
   WorldForestPlayRoute: WorldForestPlayRoute,
+  WorldForestQuizRoute: WorldForestQuizRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

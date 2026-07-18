@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import {QuizScreen} from "@/components/eco/game/quiz/QuizScreen";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
@@ -8,7 +9,7 @@ import { CollectGameplay } from "@/components/eco/game/gameplay/CollectGameplay"
 import { MissionCompleteScreen } from "@/components/eco/game/gameplay/MissionCompleteScreen";
 import type { GameplayResult } from "@/types/gameplay";
 
-type Stage = "gameplay" | "complete";
+type Stage = "gameplay" | "quiz" | "complete";
 
 /**
  * Sprint 4 — Module 2: Forest Cleanup gameplay.
@@ -31,7 +32,7 @@ export function ForestGameplayScreen() {
 
   function handleComplete(gameplayResult: GameplayResult) {
     setResult(gameplayResult);
-    setStage("complete");
+    setStage("quiz");
   }
 
   return (
@@ -43,26 +44,53 @@ export function ForestGameplayScreen() {
       >
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
+<AnimatePresence mode="wait">
 
-      <AnimatePresence mode="wait">
-        {stage === "gameplay" ? (
-          <motion.div key="gameplay" exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
+    {stage === "gameplay" && (
+
+        <motion.div
+            key="gameplay"
+            exit={{ opacity: 0, y: -10 }}
+        >
             <CollectGameplay
-              config={mission.gameplay}
-              missionId={mission.id}
-              onComplete={handleComplete}
+                config={mission.gameplay}
+                missionId={mission.id}
+                onComplete={handleComplete}
             />
-          </motion.div>
-        ) : (
-          <motion.div key="complete" transition={{ duration: 0.3 }}>
+        </motion.div>
+
+    )}
+
+    {stage === "quiz" && (
+
+        <motion.div
+            key="quiz"
+            initial={{ opacity:0 }}
+            animate={{ opacity:1 }}
+            exit={{ opacity:0 }}
+        >
+            <QuizScreen
+                onComplete={() => setStage("complete")}
+            />
+        </motion.div>
+
+    )}
+
+    {stage === "complete" && (
+
+        <motion.div
+            key="complete"
+        >
             <MissionCompleteScreen
-              title="Forest Cleanup Complete!"
-              message="The Whispering Forest is a little cleaner today, Ranger."
-              onContinue={() => router.history.back()}
+                title="Forest Cleanup Complete!"
+                message="The Whispering Forest is a little cleaner today, Ranger."
+                onContinue={() => router.history.back()}
             />
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </motion.div>
+
+    )}
+
+</AnimatePresence>
     </ForestScene>
   );
 }

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { calculateMissionRewards } from "@/lib/rewards";
+import type { RewardResult } from "@/types/rewards";
 import forest from "@/assets/world-forest.jpg";
 
 /**
