@@ -1,24 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Navbar } from "@/components/eco/Navbar";
+import { Hero } from "@/components/eco/Hero";
+import { TrustSection } from "@/components/eco/TrustSection";
+import { WorldsSection } from "@/components/eco/WorldsSection";
+import { SproutSection } from "@/components/eco/SproutSection";
+import { FinalCTA } from "@/components/eco/FinalCTA";
+import { Footer } from "@/components/eco/Footer";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "EcoQuest AI — A magical eco-adventure for kids 6–10" },
+      {
+        name: "description",
+        content:
+          "EcoQuest AI is a premium educational web game where kids explore six magical worlds and learn to protect the planet with Sprout, their AI companion.",
+      },
+      { property: "og:title", content: "EcoQuest AI — A magical eco-adventure for kids" },
+      {
+        property: "og:description",
+        content:
+          "Six magical worlds. One AI companion named Sprout. A generation of Earth heroes.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="min-h-dvh overflow-x-clip bg-background text-foreground">
+      <Navbar />
+      <Hero />
+      <TrustSection />
+      <WorldsSection />
+      <SproutSection />
+      <FinalCTA />
+      <Footer />
+    </main>
   );
 }
