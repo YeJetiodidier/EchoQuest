@@ -85,7 +85,7 @@ export function Hero() {
             animate="show"
             className="mt-8 flex flex-wrap items-center gap-3"
           >
-            <EcoButton size="lg" icon={<Sparkles className="h-5 w-5" />}>
+            <EcoButton size="lg" icon={<Sparkles className="h-5 w-5" />} onClick={() => window.location.assign("/create")}>
               Start Adventure
             </EcoButton>
             <EcoButton size="lg" variant="secondary" icon={<Play className="h-5 w-5 fill-current" />}>

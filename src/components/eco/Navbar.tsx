@@ -105,7 +105,7 @@ export function Navbar() {
             </AnimatePresence>
           </div>
 
-          <EcoButton size="md" icon={<Sparkles className="h-4 w-4" />} className="hidden md:inline-flex">
+          <EcoButton size="md" icon={<Sparkles className="h-4 w-4" />} className="hidden md:inline-flex" onClick={() => window.location.assign("/create")}>
             Start Adventure
           </EcoButton>
 
@@ -144,7 +144,7 @@ export function Navbar() {
               ))}
             </ul>
             <div className="mt-3 border-t border-border pt-3">
-              <EcoButton size="lg" icon={<Sparkles className="h-5 w-5" />} className="w-full">
+              <EcoButton size="lg" icon={<Sparkles className="h-5 w-5" />} className="w-full" onClick={() => window.location.assign("/create")}>
                 Start Adventure
               </EcoButton>
             </div>
